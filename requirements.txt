@@ -1,0 +1,22 @@
+# Data manipulation
+numpy
+pandas
+
+# Data visualisation
+matplotlib
+seaborn
+
+# Machine learning
+scikit-learn
+lightgbm
+xgboost
+
+# PE file analysis
+pefile
+
+# Dataset processing
+tqdm
+
+# Jupyter notebooks
+jupyter
+ipykernel
