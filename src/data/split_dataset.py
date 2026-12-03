@@ -53,12 +53,12 @@ def main():
         stratify=labels
     )
 
-    # Second split: 15% validation, 15% test
+    # Second split: 5% validation, 25% test
     remaining_labels = [record["label"] for record in remaining_records]
 
     validation_records, test_records = train_test_split(
         remaining_records,
-        test_size=0.50,
+        test_size=0.8333333333,
         random_state=RANDOM_STATE,
         stratify=remaining_labels
     )
