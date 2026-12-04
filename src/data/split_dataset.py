@@ -29,6 +29,47 @@ def load_labelled_data():
                     records.append(record)
 
     return records
+    
+def save_records_in_parts(records, output_dir, filename_prefix):
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    max_size_bytes = 1900000000
+
+    part_number = 1
+    current_size = 0
+    current_file = None
+
+    try:
+        for record in records:
+            # Convert record to JSONL bytes
+            line = (json.dumps(record) + "\n").encode("utf-8")
+
+            # Start a new file if the next record exceeds the limit
+            if current_file is None or current_size + len(line) > max_size_bytes:
+
+                if current_file is not None:
+                    current_file.close()
+
+                output_path = (
+                    output_dir /
+                    f"{filename_prefix}_part{part_number}.jsonl"
+                )
+
+                current_file = open(output_path, "wb")
+
+                print(f"Creating {output_path.name}")
+
+                part_number += 1
+                current_size = 0
+
+            current_file.write(line)
+            current_size += len(line)
+
+    finally:
+        if current_file is not None:
+            current_file.close()
+
+    print(f"\nCreated {part_number - 1} training file(s).")   
 
 
 def save_records(records, output_path):
@@ -67,7 +108,7 @@ def main():
     for partition in ["train", "validation", "test"]:
         (OUTPUT_DIR / partition).mkdir(parents=True, exist_ok=True)
 
-    save_records(train_records, OUTPUT_DIR / "train" / "train.jsonl")
+    save_records_in_parts(train_records, OUTPUT_DIR / "train", "train")
     save_records(validation_records, OUTPUT_DIR / "validation" / "validation.jsonl")
     save_records(test_records, OUTPUT_DIR / "test" / "test.jsonl")
 
