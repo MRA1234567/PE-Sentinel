@@ -11,32 +11,51 @@ def load_partition(partition):
         / "dataset"
         / "processed"
         / partition
-        / f"{partition}.jsonl"
     )
+    
+    if partition == "train":
+        file_paths = sorted(
+            partition_dir.glob("train_part*.jsonl")
+        )
+
+    else:
+        file_paths = [
+            partition_dir / f"{partition}.jsonl"
+        ]
 
     features = []
     labels = []
 
-    with open(file_path, "r", encoding="utf-8") as file:
-        for line in file:
-            record = json.loads(line)
-            feature_record = {}
+    # Process each file in the partition
+    for file_path in file_paths:
+        print(f"Loading {file_path.name}...")
 
-            # Get the general feature group
-            general = record.get("general", {})
+        with open(file_path, "r", encoding="utf-8") as file:
+            for line in file:
+                record = json.loads(line)
+                feature_record = {}
 
-            # Exctract bool and int features, converting bool to int
-            for name, value in general.items():
-                if isinstance(value, bool):
-                    feature_record[name] = int(value)
+                general = record.get("general", {})
 
-                elif isinstance(value, (int, float)):
-                    feature_record[name] = value
-                    
-                else:
-                    raise ValueError(f"Invalid general features in {partition}")
+                # Extract bool and int features, convert bool to int
+                for name, value in general.items():
+                    if isinstance(value, bool):
+                        feature_record[name] = int(value)
 
-            features.append(feature_record)
-            labels.append(record["label"])
+                    elif isinstance(value, (int, float)):
+                        feature_record[name] = value
 
+                    else:
+                        raise ValueError(
+                            f"Invalid general feature '{name}' "
+                            f"in {file_path.name}"
+                        )
+
+                features.append(feature_record)
+                labels.append(record["label"])
+
+    print(
+        f"Loaded {len(features):,} records "
+        f"from {len(file_paths)} file(s)."
+    )
     return features, labels
