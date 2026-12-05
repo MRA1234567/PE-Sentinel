@@ -86,23 +86,14 @@ def main():
 
     print(f"\nTotal labelled records: {len(records):,}")
 
-    # First split: 70% training, 30% remaining
-    train_records, remaining_records = train_test_split(
+    # First split: 95% training, 5% validation
+    train_records, validation_records = train_test_split(
         records,
-        test_size=0.30,
+        test_size=0.05,
         random_state=RANDOM_STATE,
         stratify=labels
     )
 
-    # Second split: 5% validation, 25% test
-    remaining_labels = [record["label"] for record in remaining_records]
-
-    validation_records, test_records = train_test_split(
-        remaining_records,
-        test_size=0.8333333333,
-        random_state=RANDOM_STATE,
-        stratify=remaining_labels
-    )
 
     # Create output directories
     for partition in ["train", "validation", "test"]:
@@ -110,7 +101,6 @@ def main():
 
     save_records_in_parts(train_records, OUTPUT_DIR / "train", "train")
     save_records(validation_records, OUTPUT_DIR / "validation" / "validation.jsonl")
-    save_records(test_records, OUTPUT_DIR / "test" / "test.jsonl")
 
     print("\nDataset split complete!")
 
@@ -118,7 +108,6 @@ def main():
     for name, partition in [
         ("Training", train_records),
         ("Validation", validation_records),
-        ("Test", test_records)
     ]:
         benign = sum(r["label"] == 0 for r in partition)
         malicious = sum(r["label"] == 1 for r in partition)
