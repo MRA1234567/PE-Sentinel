@@ -15,12 +15,12 @@ def load_partition(partition):
     
     if partition == "train":
         file_paths = sorted(
-            partition_dir.glob("train_part*.jsonl")
+            file_path.glob("train_part*.jsonl")
         )
 
     else:
         file_paths = [
-            partition_dir / f"{partition}.jsonl"
+            file_path / f"{partition}.jsonl"
         ]
 
     features = []
