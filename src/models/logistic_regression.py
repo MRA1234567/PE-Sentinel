@@ -1,4 +1,3 @@
-
 import json
 from pathlib import Path
 
@@ -18,6 +17,7 @@ from sklearn.metrics import (
     confusion_matrix
 )
 
+# Function to extract features from dataset
 from src.features.extract_features import load_partition
 
 
@@ -25,7 +25,6 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def main():
-
     print("Loading training data...")
     X_train, y_train = load_partition("train")
 
@@ -34,6 +33,7 @@ def main():
 
     print("\nTraining Logistic Regression baseline...")
 
+    # Logistic regression model
     model = Pipeline([
         ("vectorizer", DictVectorizer(sparse=True)),
         ("scaler", StandardScaler(with_mean=False)),
@@ -43,7 +43,7 @@ def main():
         ))
     ])
 
-    # Fit using training data only
+    # Fit using training data
     model.fit(X_train, y_train)
 
     print("\nEvaluating validation data...")
